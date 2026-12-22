@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Employee;
 use App\Models\PayrollRun;
 use App\Support\Money;
 
@@ -24,16 +23,13 @@ class PayrollExport
     /** @return list<list<string>> */
     public function rows(PayrollRun $run): array
     {
-        $payslips = $run->payslips()->get()->keyBy('employee_id');
+        $payslips = $run->payslips()->with('employee')->get()
+            ->sortBy(fn ($payslip) => $payslip->employee->name);
         $rows = [];
         $totals = array_fill_keys(['basic', 'housing', 'transport', 'gross', 'pension', 'tax', 'loan', 'net'], 0);
 
-        foreach (Employee::active()->orderBy('name')->get() as $employee) {
-            $payslip = $payslips->get($employee->id);
-
-            if ($payslip === null) {
-                continue;
-            }
+        foreach ($payslips as $payslip) {
+            $employee = $payslip->employee;
 
             foreach ($totals as $key => $sum) {
                 $totals[$key] = $sum + $payslip->{$key};
