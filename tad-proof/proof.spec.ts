@@ -5,7 +5,7 @@ async function signIn(page: any) {
   await page.getByLabel('Email').fill('bisi@adunnifoods.ng');
   await page.getByLabel('Password').fill('payday2026');
   await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page.getByRole('link', { name: 'Payroll' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Payroll', exact: true })).toBeVisible();
 }
 
 async function openLatestApprovedPayroll(page: any) {
