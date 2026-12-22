@@ -15,8 +15,8 @@ class LeaveTest extends TestCase
 
     public function test_a_single_day_of_leave_can_be_recorded(): void
     {
-        $payrollUser = User::where('role', User::PAYROLL)->firstOrFail();
-        $employee = Employee::where('staff_no', 'PD-012')->firstOrFail();
+        $payrollUser = $this->user(User::PAYROLL);
+        $employee = $this->employee();
         $friday = CarbonImmutable::today()->next(CarbonImmutable::FRIDAY);
         $date = $friday->toDateString();
 
