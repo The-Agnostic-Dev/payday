@@ -29,10 +29,10 @@ class LeaveController extends Controller
             'employee_id' => ['required', 'exists:employees,id'],
             'type' => ['required', Rule::in(array_keys(LeaveRequest::TYPES))],
             'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after:start_date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'note' => ['nullable', 'string', 'max:200'],
         ], [
-            'end_date.after' => 'The last day of leave must be after the first day.',
+            'end_date.after_or_equal' => 'The last day of leave must not be before the first day.',
         ]);
 
         $start = CarbonImmutable::parse($data['start_date']);

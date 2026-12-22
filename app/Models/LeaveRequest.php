@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,16 @@ class LeaveRequest extends Model
             'end_date' => 'immutable_date',
             'days' => 'integer',
         ];
+    }
+
+    public function setStartDateAttribute(mixed $value): void
+    {
+        $this->attributes['start_date'] = CarbonImmutable::parse($value)->toDateString();
+    }
+
+    public function setEndDateAttribute(mixed $value): void
+    {
+        $this->attributes['end_date'] = CarbonImmutable::parse($value)->toDateString();
     }
 
     public function employee(): BelongsTo
