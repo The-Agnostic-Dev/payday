@@ -25,26 +25,21 @@ class PayrollExportTest extends TestCase
 
         $this->assertNotNull($payslip, 'Segun Adebayo should have a payslip on the previous month run.');
 
-        $rows = app(PayrollExport::class)->rows($run);
+        $csv = app(PayrollExport::class)->toCsv($run);
 
-        if (is_string($rows)) {
-            $rows = array_map(
-                fn (string $line) => str_getcsv($line),
-                preg_split('/\r\n|\n|\r/', trim($rows)) ?: []
-            );
-        } else {
-            $rows = collect($rows)->values()->all();
-        }
+        $rows = array_map(
+            fn (string $line) => str_getcsv($line),
+            preg_split('/\r\n|\n|\r/', trim($csv)) ?: []
+        );
 
         [$header, $dataRows] = $this->splitHeader($rows);
 
-        $nameCol = $this->columnIndex($header, 'name');
         $daysCol = $this->columnIndex($header, 'days');
         $basicCol = $this->columnIndex($header, 'basic');
         $grossCol = $this->columnIndex($header, 'gross');
         $netCol = $this->columnIndex($header, 'net');
 
-        $segunRow = $this->findRow($dataRows, $nameCol, 'Segun Adebayo');
+        $segunRow = $this->findRow($dataRows, 'Segun Adebayo');
         $this->assertNotNull($segunRow, 'The exported CSV is missing Segun Adebayo.');
 
         $daysInMonth = $last->start->daysInMonth;
@@ -107,10 +102,10 @@ class PayrollExportTest extends TestCase
         $this->fail("CSV is missing a '{$needle}' column.");
     }
 
-    private function findRow(array $rows, int $column, string $value): ?array
+    private function findRow(array $rows, string $value): ?array
     {
         foreach ($rows as $row) {
-            if (stripos((string) ($row[$column] ?? ''), $value) !== false) {
+            if ($this->rowContains($row, $value)) {
                 return $row;
             }
         }
